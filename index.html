@@ -6,82 +6,386 @@
 <title>Hacked By Codename 777</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
 
   body {
     background: #000;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
     font-family: 'Courier New', monospace;
     overflow: hidden;
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
   }
 
-  /* Scanline halus */
+  /* ===== Matrix rain ===== */
+  #matrix {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.32;
+  }
+
+  /* ===== Grid bergerak ===== */
+  .grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 1;
+    -webkit-mask-image: radial-gradient(circle at center, #000 15%, transparent 75%);
+    mask-image: radial-gradient(circle at center, #000 15%, transparent 75%);
+    animation: gridMove 22s linear infinite;
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to   { background-position: 50px 50px; }
+  }
+
+  /* ===== Scanline ===== */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     background: repeating-linear-gradient(
       0deg,
-      rgba(255, 255, 255, 0.03) 0px,
-      rgba(255, 255, 255, 0.03) 1px,
+      rgba(255,255,255,0.025) 0px,
+      rgba(255,255,255,0.025) 1px,
       transparent 1px,
       transparent 3px
     );
     pointer-events: none;
+    z-index: 5;
+  }
+
+  /* ===== Vignette ===== */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, transparent 35%, rgba(0,0,0,0.9) 100%);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* ===== Corner frame ===== */
+  .frame {
+    position: fixed;
+    inset: 22px;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .frame span {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    border: 2px solid rgba(0, 255, 255, 0.55);
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.45);
+    animation: cornerPulse 3.5s ease-in-out infinite;
+  }
+  .frame span:nth-child(1) { top: 0; left: 0;  border-right: 0; border-bottom: 0; }
+  .frame span:nth-child(2) { top: 0; right: 0; border-left: 0;  border-bottom: 0; animation-delay: .3s; }
+  .frame span:nth-child(3) { bottom: 0; left: 0;  border-right: 0; border-top: 0; animation-delay: .6s; }
+  .frame span:nth-child(4) { bottom: 0; right: 0; border-left: 0;  border-top: 0; animation-delay: .9s; }
+  @keyframes cornerPulse {
+    0%, 100% { opacity: .5; }
+    50%      { opacity: 1; }
+  }
+
+  /* ===== Particle ===== */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
     z-index: 2;
   }
-
-  /* Glow di belakang GIF */
-  .glow {
+  .particles span {
     position: absolute;
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(circle, rgba(0, 255, 255, 0.2) 0%, transparent 70%);
-    filter: blur(40px);
-    z-index: 0;
-    animation: pulse 3s ease-in-out infinite;
+    top: 100%;
+    background: #00ffff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00ffff, 0 0 16px rgba(0, 255, 255, 0.5);
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) scale(.4); opacity: 0; }
+    12%  { opacity: .9; }
+    88%  { opacity: .9; }
+    100% { transform: translateY(-115vh) scale(1); opacity: 0; }
   }
 
+  /* ===== Content ===== */
+  .content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    padding: 60px 20px;
+    max-width: 900px;
+    width: 100%;
+  }
+
+  .glow {
+    position: absolute;
+    top: 18%;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle,
+      rgba(0, 255, 255, 0.28) 0%,
+      rgba(0, 120, 255, 0.12) 40%,
+      transparent 70%);
+    filter: blur(50px);
+    z-index: -1;
+    animation: pulse 4s ease-in-out infinite;
+  }
   @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 0.7; }
+    0%, 100% { transform: scale(1);   opacity: .75; }
     50%      { transform: scale(1.15); opacity: 1; }
   }
 
+  /* ===== Image wrapper + ring berputar ===== */
+  .img-wrap {
+    position: relative;
+    display: inline-block;
+    padding: 8px;
+  }
+  .img-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0%,
+      #00ffff 12%,
+      transparent 28%,
+      transparent 52%,
+      #0080ff 66%,
+      transparent 82%
+    );
+    filter: blur(18px);
+    opacity: .7;
+    animation: spin 7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
   img {
     position: relative;
-    z-index: 1;
-    max-width: 70%;
-    max-height: 55vh;
+    display: block;
+    max-width: 100%;
+    max-height: 45vh;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(0, 255, 255, 0.45);
     box-shadow:
-      0 0 20px rgba(0, 255, 255, 0.3),
-      0 0 60px rgba(0, 255, 255, 0.1);
-    margin-bottom: 40px;
+      0 0 30px rgba(0, 255, 255, 0.35),
+      0 0 80px rgba(0, 255, 255, 0.15),
+      inset 0 0 20px rgba(0, 255, 255, 0.1);
   }
 
+  /* ===== Title glitch ===== */
   h1 {
     position: relative;
-    z-index: 1;
-    color: #ffffff;
-    font-size: clamp(1.5rem, 4.5vw, 3rem);
+    font-size: clamp(1.4rem, 4.5vw, 3rem);
     letter-spacing: 5px;
     font-weight: bold;
     text-align: center;
-    padding: 0 20px;
+    color: #fff;
     text-shadow:
-      0 0 8px rgba(255, 255, 255, 0.8),
-      0 0 20px rgba(0, 255, 255, 0.5);
+      0 0 8px rgba(255, 255, 255, 0.9),
+      0 0 22px rgba(0, 255, 255, 0.6),
+      0 0 44px rgba(0, 255, 255, 0.3);
+    animation: flicker 5s infinite;
+  }
+  @keyframes flicker {
+    0%, 91%, 100% { opacity: 1; }
+    92% { opacity: .45; }
+    93% { opacity: 1; }
+    95% { opacity: .7; }
+    96% { opacity: 1; }
+  }
+
+  h1::before,
+  h1::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    pointer-events: none;
+  }
+  h1::before {
+    color: #ff0066;
+    text-shadow: -2px 0 #ff0066;
+    clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+    animation: glitchA 3s infinite steps(1) alternate-reverse;
+    opacity: .85;
+  }
+  h1::after {
+    color: #00ffff;
+    text-shadow: 2px 0 #00ffff;
+    clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+    animation: glitchB 2.6s infinite steps(1) alternate-reverse;
+    opacity: .85;
+  }
+  @keyframes glitchA {
+    0%, 89%, 100% { transform: translate(0); }
+    90% { transform: translate(-3px, 1px); }
+    93% { transform: translate(2px, -1px); }
+    96% { transform: translate(-1px, 2px); }
+  }
+  @keyframes glitchB {
+    0%, 87%, 100% { transform: translate(0); }
+    89% { transform: translate(3px, -1px); }
+    92% { transform: translate(-2px, 1px); }
+    95% { transform: translate(1px, -2px); }
+  }
+
+  /* ===== Typing subtitle ===== */
+  .subtitle {
+    font-size: clamp(0.7rem, 1.6vw, 0.95rem);
+    letter-spacing: 4px;
+    color: #00ffff;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    border-right: 2px solid #00ffff;
+    width: 0;
+    animation:
+      typing 2.8s steps(30) 0.6s forwards,
+      caret 0.8s step-end infinite;
+  }
+  @keyframes typing { to { width: 30ch; } }
+  @keyframes caret  { 50% { border-color: transparent; } }
+
+  /* ===== Status bar ===== */
+  .status, .top-status {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.68rem;
+    letter-spacing: 3px;
+    color: rgba(0, 255, 255, 0.55);
+    text-transform: uppercase;
+    z-index: 6;
+    white-space: nowrap;
+  }
+  .top-status { top: 34px; }
+  .status {
+    bottom: 34px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    background: #00ff88;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00ff88;
+    vertical-align: middle;
+    animation: dotPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes dotPulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .25; }
+  }
+
+  @media (max-width: 600px) {
+    h1 { letter-spacing: 3px; }
+    .frame { inset: 12px; }
+    .frame span { width: 26px; height: 26px; }
+    .status { font-size: .58rem; gap: 12px; letter-spacing: 2px; }
+    .top-status { font-size: .58rem; letter-spacing: 2px; }
+    .glow { width: 320px; height: 320px; }
   }
 </style>
 </head>
 <body>
-  <div class="glow"></div>
-  <img src="https://media.tenor.com/EEujH1Sdr5IAAAAm/hanako.webp" alt="">
-  <h1>Hacked By Codename 777</h1>
+  <canvas id="matrix"></canvas>
+  <div class="grid"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="frame">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="top-status">// system compromised //</div>
+
+  <div class="content">
+    <div class="glow"></div>
+
+    <div class="img-wrap">
+      <img src="https://media.tenor.com/EEujH1Sdr5IAAAAm/hanako.webp" alt="">
+    </div>
+
+    <h1 data-text="Hacked By Codename 777">Hacked By Codename 777</h1>
+
+    <div class="subtitle">&gt; unauthorized access granted_</div>
+  </div>
+
+  <div class="status">
+    <span><span class="dot"></span>online</span>
+    <span>node: 777</span>
+    <span>encrypted</span>
+  </div>
+
+<script>
+  /* ============ Matrix Rain ============ */
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  let w, h, cols, drops;
+  const glyphs = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF<>/\\|=+*';
+
+  function setup() {
+    w = canvas.width  = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    cols  = Math.floor(w / 16);
+    drops = Array.from({ length: cols }, () => Math.random() * -80);
+  }
+  setup();
+  window.addEventListener('resize', setup);
+
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.09)';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.font = '14px monospace';
+    for (let i = 0; i < drops.length; i++) {
+      const x = i * 16;
+      const y = drops[i] * 16;
+
+      // kepala (lebih terang)
+      ctx.fillStyle = 'rgba(200, 255, 255, 0.9)';
+      ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], x, y);
+
+      // ekor
+      ctx.fillStyle = 'rgba(0, 200, 210, 0.32)';
+      ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], x, y - 16);
+
+      if (y > h && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(drawMatrix, 55);
+
+  /* ============ Particles ============ */
+  const pContainer = document.getElementById('particles');
+  const pCount = window.innerWidth < 600 ? 22 : 44;
+  for (let i = 0; i < pCount; i++) {
+    const s = document.createElement('span');
+    const size = Math.random() * 2 + 1;
+    s.style.left = Math.random() * 100 + '%';
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.animationDuration = (Math.random() * 12 + 9) + 's';
+    s.style.animationDelay = (-Math.random() * 22) + 's';
+    pContainer.appendChild(s);
+  }
+</script>
 </body>
 </html>
